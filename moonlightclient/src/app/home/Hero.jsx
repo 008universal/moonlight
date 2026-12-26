@@ -3,7 +3,7 @@ import SectionContact from "@/component/home/main/SectionContact";
 import Footer from "@/component/home/fixed/Footer";
 import ProductShowcase from "@/component/home/main/Listproduct";
 import BannerCarousel from "@/component/home/main/Crousal";
-import Header from "@/component/home/fixed/Header";
+import ChristmasHeader from "@/component/home/fixed/ChristmasHeader";
 import TrustSection from "@/component/home/main/TrustSection";
 import BranchRoute from "@/component/home/main/BranchRoute";
 import FaqSection from "@/component/home/main/FaqSection";
@@ -14,7 +14,7 @@ export default async function Hero() {
 
   return (
     <div className=" w-full mx-auto justify-center items-center flex flex-col">
-      <Header />
+      <ChristmasHeader />
       <BannerCarousel />
       {/* <UtilitarianHero /> */}
       <br />

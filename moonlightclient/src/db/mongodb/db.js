@@ -34,7 +34,9 @@ async function connectDB() {
     };
 
     cached.promise = mongoose.connect(MONGODB_URI, opts).catch((error) => {
-      if (error?.code !== "EBADRESP") {
+      const hasInvalidSrvHost =
+        error?.message === "Server record does not share hostname with parent URI";
+      if (error?.code !== "EBADRESP" && !hasInvalidSrvHost) {
         throw error;
       }
 
@@ -43,7 +45,7 @@ async function connectDB() {
         throw error;
       }
 
-      console.warn("MongoDB SRV lookup failed; retrying direct hosts.");
+      console.warn("MongoDB SRV lookup failed; retrying with configured direct hosts.");
       return mongoose.connect(
         `mongodb://${credentials}@${DIRECT_MONGODB_URI.slice(10)}`,
         opts,

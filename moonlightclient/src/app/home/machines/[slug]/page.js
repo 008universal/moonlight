@@ -1,4 +1,5 @@
 import Mview from "@/component/machine/Mview";
+import Mviewchristmaxtheme from "@/component/machine/Mviewchristmaxtheme";
 import { getProductPrice } from "@/lib/productPricing";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://www.moonlightmachinery.com";
@@ -161,7 +162,7 @@ export default async function Page({ params }) {
         />
       )}
       <div className="w-full flex justify-center p-2">
-        <Mview slug={slug} initialProduct={product} />
+        <Mviewchristmaxtheme slug={slug} initialProduct={product} />
       </div>
     </>
   );

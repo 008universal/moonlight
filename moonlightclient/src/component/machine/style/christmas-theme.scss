@@ -1,0 +1,96 @@
+.pd-christmas-banner {
+  position: relative;
+  display: grid;
+  min-height: 170px;
+  place-items: center;
+  overflow: hidden;
+  margin: 0 0 32px;
+  padding: clamp(24px, 5vw, 44px);
+  border: 1px solid rgba(244, 221, 160, 0.6);
+  border-radius: 20px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(54, 119, 84, 0.65), transparent 68%),
+    linear-gradient(135deg, #153f30 0%, #09291f 62%, #071d18 100%);
+  box-shadow: 0 12px 28px rgba(12, 47, 34, 0.15);
+  color: #fff8e8;
+  text-align: center;
+}
+
+.pd-christmas-message {
+  position: relative;
+  z-index: 1;
+}
+
+.pd-christmas-message > p:first-child {
+  margin: 0 0 8px;
+  color: #f4dda0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.pd-christmas-message .pd-christmas-title {
+  margin: 0;
+  color: #fff3d1;
+  font-size: clamp(30px, 5vw, 48px);
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.05;
+  text-transform: none;
+}
+
+.pd-christmas-message > span {
+  display: block;
+  margin-top: 10px;
+  color: rgba(255, 248, 232, 0.88);
+  font-size: clamp(12px, 1.6vw, 15px);
+}
+
+.pd-christmas-snow {
+  position: absolute;
+  inset: 0;
+  color: rgba(255, 255, 255, 0.55);
+  pointer-events: none;
+}
+
+.pd-christmas-snow span {
+  position: absolute;
+  font-size: clamp(18px, 3vw, 30px);
+}
+
+.pd-christmas-snow span:first-child {
+  top: 18%;
+  left: 12%;
+}
+
+.pd-christmas-snow span:nth-child(2) {
+  top: 25%;
+  right: 16%;
+  color: #e5bf68;
+}
+
+.pd-christmas-snow span:last-child {
+  right: 10%;
+  bottom: 17%;
+}
+
+.pd-christmas-star {
+  position: absolute;
+  bottom: 10%;
+  left: 17%;
+  color: #e5bf68;
+  font-size: 20px;
+}
+
+@media (max-width: 640px) {
+  .pd-christmas-banner {
+    min-height: 150px;
+    margin-bottom: 24px;
+  }
+
+  .pd-christmas-message p {
+    font-size: 9px;
+    letter-spacing: 0.1em;
+  }
+}

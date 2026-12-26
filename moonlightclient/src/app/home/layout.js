@@ -1,5 +1,5 @@
 import { Geist, Geist_Mono } from "next/font/google";
-import Header from "@/component/home/fixed/Header";
+import ChristmasHeader from "@/component/home/fixed/ChristmasHeader";
 import localFont from 'next/font/local'
 import '@fontsource-variable/unbounded/wght.css';
 import '@fontsource/gugi';
@@ -38,7 +38,7 @@ export default function RootLayout({ children }) {
         >
             <header>
                 {/* <SocialSection/> */}
-                <Header />
+                <ChristmasHeader />
             </header>
             <body  ><Queryprovider>  {children}</Queryprovider></body>
             <footer>

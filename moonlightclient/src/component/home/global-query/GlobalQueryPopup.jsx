@@ -113,6 +113,22 @@ export default function GlobalQueryPopup() {
         aria-modal="true"
         aria-labelledby="gq-title"
       >
+        <button
+          className="gq-close"
+          type="button"
+          aria-label="Close query popup"
+          onClick={() => setOpen(false)}
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            fill="none"
+          >
+            <path d="m6 6 12 12M18 6 6 18" />
+          </svg>
+        </button>
         <span className="gq-label">QUICK QUERY</span>
         <h2 id="gq-title">Let us help you find the right machine</h2>
         <p className="gq-intro">

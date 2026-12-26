@@ -1,3 +1,5 @@
+export const ADMIN_SESSION_TTL_SECONDS = 30 * 24 * 60 * 60;
+
 export const sessionOptions = {
   cookieName: 'admin_session',
   password: process.env.SESSION_PASSWORD || "replace_this_with_a_random_string_at_least_32_chars_long",
@@ -6,6 +8,14 @@ export const sessionOptions = {
     secure: process.env.USE_HTTPS === 'true', // only sent over HTTPS in production
     sameSite: 'lax',                          // CSRF mitigation for cross-site requests
     maxAge: 30 * 60,                          // 30 minutes, in seconds (iron-session wants seconds here)
+  },
+};
+
+export const adminSessionOptions = {
+  ...sessionOptions,
+  cookieOptions: {
+    ...sessionOptions.cookieOptions,
+    maxAge: ADMIN_SESSION_TTL_SECONDS,
   },
 };
 

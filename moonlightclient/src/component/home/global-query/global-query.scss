@@ -10,12 +10,37 @@
 }
 
 .gq-popup {
+  position: relative;
   width: min(100%, 480px);
   padding: 32px;
   border: 1px solid #d9d3c7;
   background: #faf9f5;
   box-shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
   color: #191814;
+}
+
+.gq-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.gq-close svg {
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+
+.gq-close:focus-visible {
+  outline: 2px solid #f2b705;
+  outline-offset: 1px;
 }
 
 .gq-label {
