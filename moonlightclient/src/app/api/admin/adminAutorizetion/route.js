@@ -1,10 +1,11 @@
 import { NextResponse } from 'next/server';
-import { getAdminSession } from '@/lib/adminAuth';
+import { getAdminSession, isAdminSessionValid } from '@/lib/adminAuth';
 
 export async function GET() {
   const session = await getAdminSession();
+  const isAuthenticated = isAdminSessionValid(session);
   return NextResponse.json({
-    isAuthenticated: Boolean(session?.isAuthenticated),
-    username: session?.username || null,
+    isAuthenticated,
+    username: isAuthenticated ? session.username || null : null,
   });
 }

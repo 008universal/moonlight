@@ -30,7 +30,7 @@ const LINK_COLUMNS = [
       },
       {
         name: "Blog",
-        href: "/home/blog",
+        href: "/blog",
       },
       {
         name: "Contact",
@@ -39,6 +39,10 @@ const LINK_COLUMNS = [
       {
         name: "Privacy",
         href: "/home/privacy",
+      },
+      {
+        name: "Return",
+        href: "/home/return-policy",
       },
     ],
   },

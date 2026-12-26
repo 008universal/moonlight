@@ -14,6 +14,25 @@
   // font-family: "Work Sans", sans-serif;
   margin: 0 auto;
 }
+
+.pd-root.pd-christmas-page {
+  --ink: #153f30;
+  --ink-dim: #536b5e;
+  --ink-faint: #75877b;
+  --line: #d3ded4;
+  --line-strong: #b8c8b9;
+  --accent: #a9363f;
+  --accent-ink: #ffffff;
+}
+
+.pd-christmas-page .pd-name {
+  color: #153f30;
+}
+
+.pd-christmas-page .pd-price {
+  color: #1f6649;
+}
+
 .pd-root * {
   box-sizing: border-box;
 }
@@ -48,8 +67,8 @@
 
 /* specs section - full width below main */
 .pd-specs-section {
-  border-bottom: 1px solid var(--line-strong);
-  padding-bottom: 40px;
+  // border-bottom: 1px solid var(--line-strong);
+  // padding-bottom: 40px;
   margin-bottom: 40px;
 
 }
@@ -195,6 +214,15 @@
   border-radius: 50%;
   background: #5cba7d;
 }
+.pd-dot.out-of-stock {
+  background: #c43b3b;
+}
+.pd-free-delivery {
+  margin: -12px 0 20px;
+  color: #267744;
+  font-size: 14px;
+  font-weight: 600;
+}
 
 .pd-name {
   // font-family: "Archivo Black", sans-serif;
@@ -217,12 +245,11 @@
   font-size: 15px;
   line-height: 1.65;
   color: var(--ink-dim);
-  max-width: 46ch;
+  // max-width: 46ch;
   margin: 0 0 28px 0;
 }
 
 .pd-buy-row {
-  display: flex;
   align-items: stretch;
   gap: 12px;
   margin-bottom: 28px;
@@ -259,6 +286,21 @@
 .pd-add-btn:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
+}
+.pd-cart-notice {
+  margin: -12px 0 24px;
+  font-size: 13px;
+}
+.pd-cart-notice.success {
+  color: #047857;
+}
+.pd-cart-notice.error {
+  color: #b91c1c;
+}
+.pd-cart-notice a {
+  margin-left: 4px;
+  color: #057ff2;
+  font-weight: 700;
 }
 
 .pd-meta {
@@ -345,6 +387,194 @@
   font-size: 12.5px;
   font-weight: 600;
   color: var(--ink);
+}
+
+.pd-christmas-page .pd-related-head {
+  color: #1f6649;
+}
+
+.pd-christmas-page .pd-related {
+  gap: 4px;
+  border: 0;
+}
+
+.pd-christmas-page .pd-related > div {
+  min-width: 0;
+  width: 100%;
+}
+
+.pd-christmas-page .pd-christmas-related-link {
+  display: block;
+  height: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+
+.pd-christmas-page .pd-christmas-related-card {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 5 / 7;
+  overflow: hidden;
+  border: 1px solid rgba(244, 221, 160, 0.65);
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse at 50% 38%, rgba(39, 103, 76, 0.95), transparent 58%),
+    linear-gradient(145deg, #153f30 0%, #09291f 60%, #071d18 100%);
+  box-shadow: 0 12px 28px rgba(12, 47, 34, 0.2);
+  color: #fff8e8;
+  transition: transform 250ms ease, box-shadow 250ms ease;
+}
+
+.pd-christmas-related-decoration {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: rgba(255, 255, 255, 0.55);
+  pointer-events: none;
+}
+
+.pd-christmas-related-decoration span {
+  position: absolute;
+  font-size: clamp(16px, 2.5vw, 28px);
+}
+
+.pd-christmas-related-decoration span:first-child {
+  top: 21%;
+  left: 18%;
+}
+
+.pd-christmas-related-decoration span:nth-child(2) {
+  top: 42%;
+  right: 15%;
+  color: #e5bf68;
+}
+
+.pd-christmas-related-decoration span:last-child {
+  top: 34%;
+  left: 12%;
+}
+
+.pd-christmas-related-content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: clamp(10px, 1.5vw, 18px);
+  text-align: center;
+}
+
+.pd-christmas-related-heading {
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  align-self: flex-start;
+  color: #f4dda0;
+  font-size: clamp(8px, 1vw, 12px);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.pd-christmas-related-heading img {
+  width: clamp(24px, 3vw, 36px);
+  height: clamp(24px, 3vw, 36px);
+  padding: 3px;
+  border-radius: 50%;
+  background: #fff;
+  object-fit: contain;
+}
+
+.pd-christmas-related-wish {
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  margin-top: clamp(8px, 1.5vw, 18px);
+  color: #fff8e8;
+  line-height: 1.1;
+}
+
+.pd-christmas-related-wish > span:first-child {
+  color: #f4dda0;
+  font-size: clamp(13px, 1.7vw, 20px);
+  font-style: italic;
+}
+
+.pd-christmas-related-wish strong {
+  color: #fff3d1;
+  font-size: clamp(19px, 2.6vw, 31px);
+  letter-spacing: 0.03em;
+}
+
+.pd-christmas-related-wish > span:last-child {
+  margin-top: 5px;
+  font-size: clamp(8px, 1vw, 12px);
+}
+
+.pd-christmas-related-product {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 0;
+  margin: 6px 0;
+  padding: clamp(8px, 1vw, 12px);
+  border: 1px solid rgba(244, 221, 160, 0.42);
+  border-radius: 16px;
+  background: rgba(255, 250, 235, 0.94);
+}
+
+.pd-christmas-related-product img,
+.pd-christmas-related-placeholder {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.pd-christmas-related-product img {
+  filter: drop-shadow(0 8px 8px rgba(20, 42, 31, 0.18));
+  transition: transform 250ms ease;
+}
+
+.pd-christmas-related-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 34px rgba(12, 47, 34, 0.3);
+}
+
+.pd-christmas-related-card:hover .pd-christmas-related-product img {
+  transform: scale(1.04);
+}
+
+.pd-christmas-related-info {
+  z-index: 1;
+  width: 100%;
+  padding: clamp(7px, 1vw, 12px);
+  border: 1px solid rgba(244, 221, 160, 0.5);
+  border-radius: 12px;
+  background: rgba(8, 40, 29, 0.86);
+}
+
+.pd-christmas-related-info h2 {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0;
+  color: #fff8e8;
+  font-size: clamp(10px, 1.2vw, 15px);
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.pd-christmas-related-info p {
+  margin: 4px 0 0;
+  color: #f4dda0;
+  font-size: clamp(13px, 1.7vw, 20px);
+  font-weight: 800;
+  line-height: 1.1;
 }
 
 /* ---------- error state ---------- */

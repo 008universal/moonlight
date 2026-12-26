@@ -3,15 +3,18 @@
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import "./style/mview.scss";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { startNavigation } from "@/component/home/navigation-loader/NavigationLoader";
 import { useQuery } from "@tanstack/react-query";
 import { getRelatedItem, getspcItem } from "@/services/home/GetProduct";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, PhoneCall } from "lucide-react";
+import { ChevronLeft, ChevronRight, PhoneCall, ShoppingCart } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import { motion } from "framer-motion";
 import Video from "@/component/home/main/Video";
 import QueryModal from "./QueryModal";
+import { addToCart } from "@/lib/cart";
+import { getProductPrice } from "@/lib/productPricing";
 
 function money(n) {
   return (n || 0).toLocaleString("en-US", {
@@ -66,8 +69,10 @@ function RelatedSkeleton() {
 export default function Mview({ slug, initialProduct }) {
   const [activeImage, setActiveImage] = useState(0);
   const [isQueryOpen, setIsQueryOpen] = useState(false);
+  const [cartNotice, setCartNotice] = useState(null);
 
   const pathname = usePathname();
+  const router = useRouter();
   const segments = pathname.split("/").filter((segment) => segment !== "");
 
   // Animation variants
@@ -136,10 +141,46 @@ export default function Mview({ slug, initialProduct }) {
 
   function handleEnquiry() {
     if (product?.name) {
-      window.location.href = `tel:${
-        process.env.NEXT_PUBLIC_BUSINESS_PHONE || "+918178445596"
-      }`;
+      window.location.href = `tel:${process.env.NEXT_PUBLIC_BUSINESS_PHONE || "+918178445596"
+        }`;
     }
+  }
+
+  function handleAddToCart() {
+    if (!isInStock) {
+      setCartNotice({ message: "This product is currently out of stock.", error: true });
+      return;
+    }
+
+    try {
+      addToCart(product);
+      setCartNotice({ message: `${product.name} added to your cart.`, error: false });
+    } catch (cartError) {
+      console.error("Unable to add product to cart:", cartError);
+      setCartNotice({
+        message: "This product could not be added to your cart. Please try again.",
+        error: true,
+      });
+    }
+  }
+
+  function handleBuyNow() {
+    if (!isInStock) {
+      setCartNotice({ message: "This product is currently out of stock.", error: true });
+      return;
+    }
+
+    if (!product.slug) {
+      setCartNotice({
+        message: "This product cannot be checked out because it has no product link.",
+        error: true,
+      });
+      return;
+    }
+
+    const href = `/home/checkout?product=${encodeURIComponent(product.slug)}`;
+    startNavigation(href);
+    router.push(href);
   }
 
   function handleWhatsApp() {
@@ -150,7 +191,7 @@ export default function Mview({ slug, initialProduct }) {
 
 *Name:* ${product?.name}
 *SKU:* ${product?.sku}
-*Price:* ₹${money(product?.pricing?.basePrice || 0)}
+*Price:* ₹${money(getProductPrice(product?.pricing))}
 *Stock Available:* ${product?.stock}
 
 *Description:* ${product?.description}
@@ -184,7 +225,7 @@ Please provide more information about this product.
 
   if (isLoading) {
     return (
-      <div className="pd-root py-32 w-full max-w-[1200px]">
+      <div className="pd-root  w-full max-w-[1200px]">
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -204,7 +245,7 @@ Please provide more information about this product.
 
   if (isError) {
     return (
-      <div className="pd-root py-32 w-full max-w-[1200px]">
+      <div className="pd-root w-full max-w-[1200px]">
         {crumb}
         <motion.div
           className="pd-error "
@@ -236,6 +277,9 @@ Please provide more information about this product.
   }
 
   const images = product.images || [];
+  const isInStock =
+    (!product.status || product.status === "active") &&
+    Number(product.stock) > 0;
 
   const hasVideoSlide = !!product.video && !!product.video_link;
 
@@ -279,7 +323,7 @@ Please provide more information about this product.
   }
 
   return (
-    <div className="pd-root py-32 w-full max-w-[1200px]">
+    <div className="pd-root  w-full max-w-[1200px]">
       <motion.div
         initial={{ opacity: 0, y: -20 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -354,9 +398,8 @@ Please provide more information about this product.
               return (
                 <motion.button
                   key={isVideoThumb ? `video-${i}` : item + i}
-                  className={`pd-thumb ${i === activeImage ? "active" : ""} ${
-                    isVideoThumb ? "pd-thumb-video" : ""
-                  }`}
+                  className={`pd-thumb ${i === activeImage ? "active" : ""} ${isVideoThumb ? "pd-thumb-video" : ""
+                    }`}
                   onClick={() => setActiveImage(i)}
                   aria-label={
                     isVideoThumb ? "Show product video" : `Show image ${i + 1}`
@@ -388,7 +431,7 @@ Please provide more information about this product.
 
         {/* Specifications shifted to the top right side */}
         <motion.div
-          className="pd-specs-section p-8 md:p-0"
+          className="pd-specs-section p-0"
           variants={infoVariants}
           initial="hidden"
           whileInView="visible"
@@ -542,8 +585,11 @@ Please provide more information about this product.
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
         >
-          <span className="pd-dot" aria-hidden="true" />
-          In stock — {product.stock} available
+          <span
+            className={`pd-dot ${isInStock ? "" : "out-of-stock"}`}
+            aria-hidden="true"
+          />
+          {isInStock ? `In stock — ${product.stock} available` : "Out of stock"}
         </motion.div>
 
         <motion.h1 className="pd-name" variants={itemVariants}>
@@ -554,19 +600,23 @@ Please provide more information about this product.
         </motion.div>
 
         <motion.div className="pd-price" variants={itemVariants}>
-          ₹{money(product.pricing?.basePrice || 0)}
+          ₹{money(getProductPrice(product.pricing))}
         </motion.div>
-        {product.pricing?.otherExpenses && (
+        {product.pricing?.otherExpenses > 0 && (
           <motion.div className="pd-delivery-cost" variants={itemVariants}>
-            + ₹{money(product.pricing?.otherExpenses || 0)} Other Expenses
+            Includes base price ₹{money(product.pricing?.basePrice || 0)} and
+            other expenses ₹{money(product.pricing.otherExpenses)}
           </motion.div>
         )}
+        <motion.div className="pd-free-delivery" variants={itemVariants}>
+          Free delivery across India
+        </motion.div>
 
         <motion.p className="pd-desc" variants={itemVariants}>
           {product.description}
         </motion.p>
 
-        <motion.div className="pd-buy-row" variants={itemVariants}>
+        <motion.div className="pd-buy-row grid grid-cols-2 md:grid-cols-4 " variants={itemVariants}>
           <motion.button
             type="button"
             className="pd-add-btn py-2 flex items-center justify-center gap-4"
@@ -587,7 +637,38 @@ Please provide more information about this product.
           >
             <FaWhatsapp size={24} /> WhatsApp
           </motion.button>
+          <motion.button
+            type="button"
+            className="bg-amber-400 pd-add-btn  py-2 flex items-center justify-center gap-3"
+            onClick={handleAddToCart}
+            title="Save product to cart"
+            disabled={!isInStock}
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+          >
+            <ShoppingCart size={18} /> Add to Cart
+          </motion.button>
+          <motion.button
+            type="button"
+            className="pd-add-btn py-2 flex items-center justify-center gap-3"
+            onClick={handleBuyNow}
+            title="Buy now with Cash on Delivery"
+            disabled={!isInStock}
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+          >
+            Buy Now (COD)
+          </motion.button>
         </motion.div>
+        {cartNotice && (
+          <p
+            className={`pd-cart-notice ${cartNotice.error ? "error" : "success"}`}
+            role={cartNotice.error ? "alert" : "status"}
+          >
+            {cartNotice.message}{" "}
+            {!cartNotice.error && <Link href="/home/cart">View cart</Link>}
+          </p>
+        )}
       </motion.section>
 
       <QueryModal
@@ -637,7 +718,7 @@ Please provide more information about this product.
                   <div className="pd-related-info">
                     <div className="text-md">{p?.name.slice(0, 32)}...</div>
                     <div className="text-lg font-bold">
-                      ₹{money(p?.pricing?.basePrice || 0)}
+                      ₹{money(getProductPrice(p?.pricing))}
                     </div>
                   </div>
                 </motion.div>

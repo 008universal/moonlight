@@ -1,6 +1,6 @@
 "use client";
 import Image from "next/image";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import "./header.scss";
 import {
   FaFacebook,
@@ -14,6 +14,8 @@ import {
 } from "react-icons/fa";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
+import { Cloud, ShoppingCart } from "lucide-react";
+import { CART_UPDATED_EVENT, getCart } from "@/lib/cart";
 
 const SOCIALS = [
   {
@@ -41,7 +43,7 @@ const SOCIALS = [
 const NAV_LINKS = [
   { label: "Home", href: "/" },
   { label: "Product", href: "/home/machines" },
-  { label: "Blog", href: "/home/blog" },
+  { label: "Blog", href: "/blog" },
 ];
 
 const PRODUCT_CATEGORIES = [
@@ -121,12 +123,39 @@ const handelHome = () => {
   window.location.href = "/";
 };
 
+function getCategoryHref(categorySlug) {
+  return `/home/machines?query=catagory&Pcatagory=${encodeURIComponent(categorySlug)}`;
+}
+
 export default function Header() {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [activeCategoryIndex, setActiveCategoryIndex] = useState(0);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isMobileCategoriesOpen, setIsMobileCategoriesOpen] = useState(false);
   const [mobileActivePrimary, setMobileActivePrimary] = useState(null);
+  const [cartCount, setCartCount] = useState(0);
+
+  useEffect(() => {
+    function updateCartCount() {
+      try {
+        const cart = getCart();
+        setCartCount(
+          cart.reduce((total, item) => total + (Number(item.quantity) || 0), 0),
+        );
+      } catch (error) {
+        console.error("Unable to read the saved cart count:", error);
+        setCartCount(0);
+      }
+    }
+
+    updateCartCount();
+    window.addEventListener(CART_UPDATED_EVENT, updateCartCount);
+    window.addEventListener("storage", updateCartCount);
+    return () => {
+      window.removeEventListener(CART_UPDATED_EVENT, updateCartCount);
+      window.removeEventListener("storage", updateCartCount);
+    };
+  }, []);
 
   return (
     <motion.header
@@ -152,6 +181,9 @@ export default function Header() {
               {s.icon}
             </a>
           ))}
+          {/* <div className="diwali-wish text-[12px] ">
+            <p className="w-full flex items-center gap-3">Chhath Puja Special<Cloud fill="orrange" className="w-6 h-6 text-orange-500 fill-orange-500"/></p>
+          </div> */}
         </div>
       </div>
 
@@ -172,7 +204,7 @@ export default function Header() {
               Moonlight Machinery
             </span>
             <span className="hd-brand-tagline  md:block text-[12px] md:text-[14px]">
-              Quality Never Compromised
+              The Quality Never Compromised
             </span>
           </span>
         </div>
@@ -220,18 +252,23 @@ export default function Header() {
                     {/* Primary Categories Column */}
                     <div className="w-[350px] bg-neutral-50 border-r border-neutral-200 py-3 flex flex-col">
                       {PRODUCT_CATEGORIES.map((category, idx) => (
-                        <div
+                        <Link
                           key={category.slug}
+                          href={getCategoryHref(category.slug)}
                           onMouseEnter={() => setActiveCategoryIndex(idx)}
-                          className={`px-5 py-3.5 text-sm flex items-center justify-between cursor-pointer transition-colors font-mono ${
+                          onClick={() => {
+                            setIsDropdownOpen(false);
+                            setActiveCategoryIndex(0);
+                          }}
+                          className={`px-5 py-3.5 text-sm flex items-center justify-between cursor-pointer transition-colors  ${
                             activeCategoryIndex === idx
-                              ? "bg-white text-[var(--accent)] font-semibold border-l-4 border-[var(--accent)]"
+                              ? "bg-white text-[var(--accent)] font-bold border-l-4 border-[var(--accent)]"
                               : "text-neutral-800 hover:bg-neutral-100"
                           }`}
                         >
                           <span>{category.label}</span>
                           <span className="text-xs text-neutral-400">›</span>
-                        </div>
+                        </Link>
                       ))}
                     </div>
 
@@ -257,7 +294,7 @@ export default function Header() {
                                   setIsDropdownOpen(false);
                                   setActiveCategoryIndex(0);
                                 }}
-                                className="px-3 py-3 text-sm text-neutral-700 hover:bg-neutral-100 hover:text-[var(--accent)] transition-colors font-mono rounded"
+                                className="px-3 py-3 text-sm text-neutral-700 hover:bg-neutral-100 hover:text-[var(--accent)] transition-colors  rounded"
                               >
                                 {sub.label}
                               </Link>
@@ -272,6 +309,21 @@ export default function Header() {
           </nav>
 
           <div className="hd-actions">
+            <Link
+              className="hd-cart-link"
+              href="/home/cart"
+              aria-label={`Shopping cart, ${cartCount} ${
+                cartCount === 1 ? "item" : "items"
+              }`}
+              title="View cart"
+            >
+              <ShoppingCart size={21} />
+              {cartCount > 0 && (
+                <span className="hd-cart-count" aria-hidden="true">
+                  {cartCount > 99 ? "99+" : cartCount}
+                </span>
+              )}
+            </Link>
             <Link className="hd-shop-btn hidden md:inline-block" href="/getway">
               Login
             </Link>
@@ -309,7 +361,7 @@ export default function Header() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="hd-nav-link text-sm font-semibold tracking-wider uppercase py-1 border-b border-neutral-200 pb-2"
+                  className="hd-nav-link text-sm font-bold tracking-wider uppercase py-1 border-b border-neutral-200 pb-2"
                   onClick={() => setIsMobileMenuOpen(false)}
                 >
                   {item.label}
@@ -319,7 +371,7 @@ export default function Header() {
               {/* Mobile Product Categories Dropdown Section */}
               <div className="border-b border-neutral-200 pb-2">
                 <div
-                  className="hd-nav-link flex items-center justify-between text-sm font-semibold tracking-wider uppercase py-1 cursor-pointer"
+                  className="hd-nav-link flex items-center justify-between text-sm font-bold tracking-wider uppercase py-1 cursor-pointer"
                   onClick={() =>
                     setIsMobileCategoriesOpen(!isMobileCategoriesOpen)
                   }
@@ -347,20 +399,31 @@ export default function Header() {
                           key={category.slug}
                           className="flex flex-col gap-1"
                         >
-                          <button
-                            type="button"
-                            className="text-xs font-bold text-[var(--ink)] uppercase tracking-wider py-2 flex items-center justify-between text-left w-full cursor-pointer"
-                            onClick={() =>
-                              setMobileActivePrimary(
-                                mobileActivePrimary === idx ? null : idx,
-                              )
-                            }
-                          >
-                            <span>{category.label}</span>
-                            <span className="text-[10px]">
+                          <div className="flex items-center justify-between gap-2">
+                            <Link
+                              href={getCategoryHref(category.slug)}
+                              className="text-xs font-bold text-[var(--ink)] uppercase tracking-wider py-2 flex-1"
+                              onClick={() => {
+                                setIsMobileCategoriesOpen(false);
+                                setIsMobileMenuOpen(false);
+                              }}
+                            >
+                              {category.label}
+                            </Link>
+                            <button
+                              type="button"
+                              className="text-[10px] p-2 cursor-pointer"
+                              aria-label={`Show ${category.label} subcategories`}
+                              aria-expanded={mobileActivePrimary === idx}
+                              onClick={() =>
+                                setMobileActivePrimary(
+                                  mobileActivePrimary === idx ? null : idx,
+                                )
+                              }
+                            >
                               {mobileActivePrimary === idx ? "▲" : "▼"}
-                            </span>
-                          </button>
+                            </button>
+                          </div>
 
                           {mobileActivePrimary === idx && (
                             <div className="flex flex-col pl-3 gap-2.5 py-1.5 border-l border-neutral-300">

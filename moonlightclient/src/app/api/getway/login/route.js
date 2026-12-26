@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { getIronSession } from 'iron-session';
 import { cookies } from 'next/headers';
 import bcrypt from 'bcryptjs';
-import { sessionOptions } from '@/lib/session';
+import { adminSessionOptions, sessionOptions } from '@/lib/session';
 import User from '@/db/mongodb/usermodule';
 import {
   getDeviceInfo,
@@ -172,7 +172,7 @@ export async function POST(request) {
 
   let freshSession;
   try {
-    freshSession = await getIronSession(await cookies(), sessionOptions);
+    freshSession = await getIronSession(await cookies(), adminSessionOptions);
     freshSession.userId = user._id.toString();
     freshSession.username = user.username;
     freshSession.isAuthenticated = true;
